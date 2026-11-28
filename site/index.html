@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KOREAN SOOL TALKER</title>
+<meta name="description" content="한국에서 만드는 술과 그 술을 만들고 파는 공간을 모아 보는 곳">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="./">
+      <span class="seal" aria-hidden="true">술</span>
+      <span class="brand-text">
+        <span class="brand-name">KOREAN SOOL TALKER</span>
+        <span class="brand-sub">한국에서 만드는 술의 모든 것</span>
+      </span>
+    </a>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="tabs" role="tablist" aria-label="보기">
+    <button role="tab" data-tab="all" aria-selected="true">전체</button>
+    <button role="tab" data-tab="spaces" aria-selected="false">공간</button>
+    <button role="tab" data-tab="sools" aria-selected="false">술</button>
+    <button role="tab" data-tab="events" aria-selected="false">기타</button>
+  </nav>
+
+  <div class="toolbar">
+    <label class="search">
+      <span class="sr-only">검색</span>
+      <input id="q" type="search" placeholder="공간, 술, 스타일로 검색" autocomplete="off">
+    </label>
+    <label class="sort">
+      <span class="sr-only">정렬</span>
+      <select id="sort">
+        <option value="recent">최신순</option>
+        <option value="name">이름순</option>
+      </select>
+    </label>
+  </div>
+
+  <details id="filters" class="filters-box" open>
+    <summary>유형으로 거르기</summary>
+    <div id="filter-groups" class="filters"></div>
+  </details>
+
+  <p id="summary" class="summary" aria-live="polite"></p>
+  <div id="grid" class="grid"></div>
+  <p id="empty" class="empty" hidden></p>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <h2>데이터 출처와 라이선스</h2>
+    <ul class="sources">
+      <li>수제맥주 공간: <a href="https://github.com/resten1497/awesome-beer" rel="noopener">awesome-beer</a>(Beer-ware License)에서 들여와 이곳에서 고쳐 관리합니다. 고지문은 아래와 같습니다.
+        <pre class="notice">"THE BEER-WARE LICENSE" (Revision 42):
+&lt;saup1965@gmail.com&gt; wrote this file. As long as you retain this notice you
+can do whatever you want with this stuff. If we meet some day, and you think
+this stuff is worth it, you can buy me a beer in return freerhein.</pre>
+      </li>
+      <li>찾아가는 양조장: 공공데이터포털 <a href="https://www.data.go.kr/data/15048756/fileData.do" rel="noopener">한국농수산식품유통공사_찾아가는양조장정보</a>(기준일 2026-07-31, 이용허락범위 제한 없음)</li>
+      <li>영업 여부와 주소는 바뀔 수 있습니다. 카드의 '확인' 날짜는 운영자가 마지막으로 확인한 달이고, 확인 전인 곳은 날짜가 없습니다.</li>
+      <li>평점, 남이 찍은 사진, 업장 소개문은 싣지 않습니다. 설명은 운영자가 직접 쓴 것이고, 홈페이지·인스타그램은 링크로만 둡니다.</li>
+    </ul>
+  </div>
+</footer>
+
+<dialog id="detail" class="detail" aria-labelledby="detail-title">
+  <div class="detail-body">
+    <button class="close" type="button" aria-label="닫기">×</button>
+    <div id="detail-content"></div>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

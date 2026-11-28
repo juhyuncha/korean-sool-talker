@@ -1,0 +1,14 @@
+code,label,order,legal_types
+craft_beer,수제맥주,1,맥주
+takju,탁주,2,탁주
+yakju,약주,3,약주
+cheongju,청주,4,청주
+soju,소주,5,소주
+other_spirits,일반증류주,6,일반증류주
+fruit_wine,과실주,7,과실주
+whisky,위스키,8,위스키
+brandy,브랜디,9,브랜디
+liqueur,리큐르,10,리큐르
+other_liquor,기타 주류,11,기타 주류
+other_fermented,기타발효음료,12,
+mass,일반맥주소주,13,맥주|소주

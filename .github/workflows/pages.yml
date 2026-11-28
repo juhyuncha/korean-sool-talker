@@ -1,0 +1,49 @@
+# main에 push하면 검사·테스트·생성물 일치를 확인한 뒤 site/ 폴더만 GitHub Pages에 배포한다.
+# 하나라도 실패하면 배포하지 않는다. 빌드 단계는 없다(site/data.json은 커밋된 것을 그대로 쓴다).
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: 데이터 검사
+        run: python scripts/validate.py
+      - name: 테스트
+        run: python -m unittest discover -s tests
+      - name: 커밋된 site/data.json이 최신인지 확인
+        run: |
+          python scripts/build.py
+          git diff --exit-code -- site/data.json
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

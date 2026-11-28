@@ -1,0 +1,5 @@
+code,label,order
+brewery,양조장,1
+bar,주점,2
+bottleshop,바틀샵,3
+other,기타,4

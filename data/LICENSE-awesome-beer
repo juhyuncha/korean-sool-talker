@@ -1,0 +1,12 @@
+data/spaces.csv의 source=awesome-beer 행은 아래 저장소의 beer.json에서 들여왔다.
+출처: https://github.com/juhyuncha/awesome-beer (커밋 879fe705538b11ebf45fc80136df7df5ce11ce9c, resten1497/awesome-beer의 포크)
+아래는 그 커밋의 LICENSE 파일을 고치지 않고 옮긴 고지문이다.
+
+/*
+ * ----------------------------------------------------------------------------
+ * "THE BEER-WARE LICENSE" (Revision 42):
+ * <saup1965@gmail.com> wrote this file. As long as you retain this notice you
+ * can do whatever you want with this stuff. If we meet some day, and you think
+ * this stuff is worth it, you can buy me a beer in return freerhein.
+ * ----------------------------------------------------------------------------
+ */
