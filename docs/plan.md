@@ -12,7 +12,7 @@
 | 7a | 공개 준비 | 작성자 이메일 처리 방법 결정, 사이트 코드 라이선스 결정과 `README.md` 반영, `.claude/`를 `.gitignore`에 추가, 공개 전 개인 정보 재점검(추적 파일과 이력). 5단계 완료를 기다리지 않고 지금 화면(문양형)을 임시 공개본으로 올린다 | 완료(2026-11-28, 결정은 log 2026-11-28) |
 | 7b | Pages 배포 | 기존 저장소를 `korean-sool-talker-archive`(비공개 보관)로 이름 바꾸고, 새 공개 저장소 `korean-sool-talker`에 이력 없는 첫 커밋(noreply 작성자)을 올림, Actions 워크플로(`.github/workflows/pages.yml`: 검사·테스트·`build.py` 결과와 커밋된 `site/data.json` 일치 확인 뒤 `site/` 배포), `juhyuncha.github.io/korean-sool-talker`를 데스크톱·모바일 폭에서 확인, `README.md`에 사이트 주소 | 완료(2026-11-28, 공개 저장소 첫 커밋 d6996dc, Actions 실행 46109582358 성공) |
 | 7c | 사용자 도메인 | 도메인을 쓰기로 하면 구매, DNS, Pages 연결, HTTPS 확인 | 대기(쓸지 미정) |
-| 7d | 작업 폴더 이전 | 이 폴더의 `main`을 새 공개 저장소 이력으로 옮김(아래 메모). 끝나야 공개 사이트를 갱신할 수 있다 | 대기(이 폴더를 쓰는 다른 세션이 모두 쉴 때) |
+| 7d | 작업 폴더 이전 | 이 폴더의 `main`을 새 공개 저장소 이력으로 옮김(아래 메모). 끝나야 공개 사이트를 갱신할 수 있다 | 완료(2026-11-28, `main`=공개 저장소 이력, 0fe9000을 f2b561a로 옮김, Actions 실행 46110963394 성공) |
 | 8 | 지도 보기 | Leaflet + OpenStreetMap, 탭·필터 연동, 좌표 없는 공간 처리 | 대기 |
 | 9 | 운영 | 데이터 수정 → 검사·생성 → 커밋·push → 자동 배포 → 확인 절차를 `docs/`에 적음, 사이트 제목·설명·공유 썸네일(OG) 메타 정보 | 대기(7b 후) |
 
@@ -27,13 +27,13 @@
 - **5단계 결과:** `scripts/build.py`가 `site/data.json`(공간 287곳)을 만들고, 화면은 `site/index.html`·`style.css`·`app.js`다. 로컬 미리보기는 `python -m http.server 8000 -d site`. 방문자 수 칸은 6단계에서 넣는다. 술·기타 탭은 데이터가 생기면 자동으로 카드가 나온다
 - **5단계 남은 것:** 사용자가 화면을 보고 고칠 점. 대표 술·스마트스토어 칸은 DB 세션이 c5597bc로 더했다
 - **7단계 배포 경로:** GitHub Pages의 브랜치 배포는 저장소 루트나 `docs/`만 서빙하는데 화면은 `site/`에 있고 `docs/`는 문서 폴더다. 그래서 Actions(`upload-pages-artifact`로 `site/`를 올림)로 배포한다. 무료 요금제는 공개 저장소에서만 Pages를 쓸 수 있고, 비공개 저장소의 Pages도 사이트는 공개된다. 제한은 사이트 1GB, 월 대역폭 100GB(권장 한도), 상거래가 주목적인 사이트 금지(스마트스토어 링크만 거는 것은 해당하지 않는다고 판단). 근거는 log 2026-11-28
-- **7d 작업 폴더 이전 절차(안):** 이 폴더를 쓰는 세션이 모두 쉬고 작업 폴더에 커밋 전 변경이 없을 때 한다. `git fetch public` 뒤 공개 저장소 첫 커밋과 지금 `main`의 트리가 같은지(`git diff main public/main`이 비어 있는지) 보고, `main`을 `public/main`으로 옮긴다(`git branch -f`나 `reset`이라 사용자 확인 필요). 원격 이름은 `origin`=공개 저장소, `archive`=비공개 보관으로 바꾼다. 그 전에 이 폴더에서 만든 커밋은 공개 저장소에 그대로 올릴 수 없으니, 새로 생긴 커밋은 이전 때 함께 옮긴다(cherry-pick)
+- **7d 작업 폴더 이전(완료):** 이 폴더의 `main`은 공개 저장소 이력을 따라간다. 원격은 `origin`=공개 저장소 `korean-sool-talker`, `archive`=비공개 보관 `korean-sool-talker-archive`다. 보관 저장소에는 더 push하지 않는다. 보관 이력(gmail 작성자 커밋 포함)은 `archive/main`(0fe9000)으로만 참조하고, 그 커밋을 가리키는 로컬 브랜치·태그를 만들지 않는다(`git push --all`·`--tags`로 공개 저장소에 섞여 올라갈 수 있다)
 - **6단계 방문자 수:** 건너뛰었다(2026-11-28). 다시 할 때 설계는 `docs/overview.md` 기술 절이고, Cloudflare 무료 한도를 먼저 확인한다. 그 전까지 화면의 방문자 수 칸은 숨긴다.
 - **재확인:** 전수 순환 대신 overview 용어 절의 우선순위로 한다. 카드에 확인일을 보이고 12개월이 넘으면 표시한다.
 
 ## 미결
 - 방문자 집계 Worker 코드를 이 저장소(`worker/`)에 둘지
 - 공간 좌표를 어떻게 얻을지(지도 대량 수집·지도 API 금지. 공공 지오코딩 API를 쓸지, 사람이 적을지). 8단계 전까지 정한다
-- (보안) 커밋 작성자 이메일이 개인 gmail이다(보관 저장소에 push한 커밋 11개 모두). 처리 방법은 정했다(2026-11-28, 새 공개 저장소에 이력 없는 첫 커밋, 기존 저장소는 비공개 보관, 이 저장소의 앞으로의 커밋은 noreply). 비공개 보관 저장소에는 gmail 커밋이 남는다. 공개 저장소 커밋은 noreply뿐임을 확인했다(2026-11-28). 7d(작업 폴더 이전)가 끝나 이 폴더에서 gmail 커밋을 공개 저장소로 올릴 길이 없어질 때까지 남긴다. GitHub 계정의 'Keep my email addresses private'·'Block command line pushes that expose my email' 설정은 사용자가 직접 켠다
+- (보안, 사용자 설정) GitHub 계정의 'Keep my email addresses private'·'Block command line pushes that expose my email' 설정은 사용자가 직접 켠다. 켜면 gmail 작성자 커밋이 공개 저장소로 잘못 push되는 것을 GitHub이 막는다. 작성자 이메일 미결은 7d로 정리했다(log 2026-11-28)
 - 블로그 플랫폼과 후기 URL 형식(링크만 걸므로 1차에는 막히지 않는다)
 - 도메인(기본은 `juhyuncha.github.io/korean-sool-talker`, 방문자 집계 CORS 허용 출처와 함께 정한다)
