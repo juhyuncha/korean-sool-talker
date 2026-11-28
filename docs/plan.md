@@ -9,8 +9,8 @@
 | 4 | 전통주 데이터 1차 | 공공데이터포털 찾아가는양조장정보 CSV를 `data/raw/`에 받은 그대로 두고 변환 스크립트로 `spaces.csv`에 추가, 검사 오류 0건 | 완료(2026-11-20) |
 | 5 | 생성과 화면 1차 | `site/data.json` 생성, 탭·체크박스·검색·정렬·카드·상세 모달·영업 종료 표시, 출처·라이선스 고지, 모바일 폭에서 깨지지 않음, `README.md` 기본판(소개 한 단락, 폴더 구조, 검사·생성·로컬 실행 명령, 데이터 출처·라이선스 고지, 상세는 `docs/` 링크) | 진행 중(기획 슬라이드 갱신본 반영, 사용자 화면 검토 중) |
 | 6 | 방문자 수 | Cloudflare Workers + KV(또는 D1) 집계 API, 화면 '집계 기준'·개인정보 처리 안내, API 실패 시 숫자 숨김 | 건너뜀(2026-11-28, 1차 공개 뒤 다시 정한다) |
-| 7a | 공개 준비 | 작성자 이메일 처리 방법 결정, 사이트 코드 라이선스 결정과 `README.md` 반영, `.claude/`를 `.gitignore`에 추가, 공개 전 개인 정보 재점검(추적 파일과 이력). 5단계 완료를 기다리지 않고 지금 화면(문양형)을 임시 공개본으로 올린다 | 진행 중(2026-11-28, 결정은 log 2026-11-28) |
-| 7b | Pages 배포 | 기존 저장소를 `korean-sool-talker-archive`(비공개 보관)로 이름 바꾸고, 새 공개 저장소 `korean-sool-talker`에 이력 없는 첫 커밋(noreply 작성자)을 올림, Actions 워크플로(`.github/workflows/pages.yml`: 검사·테스트·`build.py` 결과와 커밋된 `site/data.json` 일치 확인 뒤 `site/` 배포), `juhyuncha.github.io/korean-sool-talker`를 데스크톱·모바일 폭에서 확인, `README.md`에 사이트 주소 | 진행 중(외부 반영은 각각 사용자 확인 후) |
+| 7a | 공개 준비 | 작성자 이메일 처리 방법 결정, 사이트 코드 라이선스 결정과 `README.md` 반영, `.claude/`를 `.gitignore`에 추가, 공개 전 개인 정보 재점검(추적 파일과 이력). 5단계 완료를 기다리지 않고 지금 화면(문양형)을 임시 공개본으로 올린다 | 완료(2026-11-28, 결정은 log 2026-11-28) |
+| 7b | Pages 배포 | 기존 저장소를 `korean-sool-talker-archive`(비공개 보관)로 이름 바꾸고, 새 공개 저장소 `korean-sool-talker`에 이력 없는 첫 커밋(noreply 작성자)을 올림, Actions 워크플로(`.github/workflows/pages.yml`: 검사·테스트·`build.py` 결과와 커밋된 `site/data.json` 일치 확인 뒤 `site/` 배포), `juhyuncha.github.io/korean-sool-talker`를 데스크톱·모바일 폭에서 확인, `README.md`에 사이트 주소 | 완료(2026-11-28, 공개 저장소 첫 커밋 d6996dc, Actions 실행 46109582358 성공) |
 | 7c | 사용자 도메인 | 도메인을 쓰기로 하면 구매, DNS, Pages 연결, HTTPS 확인 | 대기(쓸지 미정) |
 | 7d | 작업 폴더 이전 | 이 폴더의 `main`을 새 공개 저장소 이력으로 옮김(아래 메모). 끝나야 공개 사이트를 갱신할 수 있다 | 대기(이 폴더를 쓰는 다른 세션이 모두 쉴 때) |
 | 8 | 지도 보기 | Leaflet + OpenStreetMap, 탭·필터 연동, 좌표 없는 공간 처리 | 대기 |
@@ -34,6 +34,6 @@
 ## 미결
 - 방문자 집계 Worker 코드를 이 저장소(`worker/`)에 둘지
 - 공간 좌표를 어떻게 얻을지(지도 대량 수집·지도 API 금지. 공공 지오코딩 API를 쓸지, 사람이 적을지). 8단계 전까지 정한다
-- (보안) 커밋 작성자 이메일이 개인 gmail이다(push한 커밋 11개 모두). 처리 방법은 정했다(2026-11-28, 새 공개 저장소에 이력 없는 첫 커밋, 기존 저장소는 비공개 보관, 이 저장소의 앞으로의 커밋은 noreply). 비공개 보관 저장소에는 gmail 커밋이 남는다. 7b·7d가 끝나 공개 저장소에 gmail 커밋이 없음을 확인할 때까지 남긴다. GitHub 계정의 'Keep my email addresses private'·'Block command line pushes that expose my email' 설정은 사용자가 직접 켠다
+- (보안) 커밋 작성자 이메일이 개인 gmail이다(보관 저장소에 push한 커밋 11개 모두). 처리 방법은 정했다(2026-11-28, 새 공개 저장소에 이력 없는 첫 커밋, 기존 저장소는 비공개 보관, 이 저장소의 앞으로의 커밋은 noreply). 비공개 보관 저장소에는 gmail 커밋이 남는다. 공개 저장소 커밋은 noreply뿐임을 확인했다(2026-11-28). 7d(작업 폴더 이전)가 끝나 이 폴더에서 gmail 커밋을 공개 저장소로 올릴 길이 없어질 때까지 남긴다. GitHub 계정의 'Keep my email addresses private'·'Block command line pushes that expose my email' 설정은 사용자가 직접 켠다
 - 블로그 플랫폼과 후기 URL 형식(링크만 걸므로 1차에는 막히지 않는다)
 - 도메인(기본은 `juhyuncha.github.io/korean-sool-talker`, 방문자 집계 CORS 허용 출처와 함께 정한다)

@@ -161,3 +161,10 @@
   - 이 작업 폴더를 새 이력으로 옮기는 일(plan 7d)은 다른 세션이 쉴 때 따로 한다. 그 전에는 공개 사이트를 갱신할 수 없다. 근거: 사용자 답 "나중에 따로 (추천)"
 - **반영:** `.gitignore`에 `.claude/`를 더했다. `README.md`에 사이트 주소, 배포 워크플로, 코드 라이선스 없음, design.md 링크를 적었다. plan 7a·7b를 위 결정으로 고치고 7d(작업 폴더 이전)를 더했으며, 라이선스 미결을 지웠다
 - **커밋:** 화면(문양형 카드, `docs/design.md`, `CLAUDE.md` 연결, overview 문양 설명, 2026-11-25 디자인 log)과 배포 준비(워크플로, `.gitignore`, README, plan, 2026-11-28 log)를 커밋 두 개로 나눠 올렸다. 작성자는 noreply다. 근거: 사용자 답 "두 개로 커밋 (추천)"
+- **외부 반영:** 기존 비공개 저장소 `juhyuncha/korean-sool-talker`를 `korean-sool-talker-archive`로 이름을 바꿨다(비공개 유지). 이 폴더의 `origin`을 새 이름 URL로 바꿨다. 근거: 사용자 답 "이름 변경"
+- **외부 반영:** 새 공개 저장소 `juhyuncha/korean-sool-talker`를 빈 저장소로 만들었다(설명 "한국에서 만드는 술과 그 공간을 찾아보는 정적 사이트"). 근거: 사용자 답 "공개 저장소 생성"
+- **외부 반영:** 새 저장소의 Pages를 원본 GitHub Actions(`build_type=workflow`)로 켰다. 주소 `https://juhyuncha.github.io/korean-sool-talker/`, HTTPS 강제. 근거: 사용자 답 "Pages 켜고 push"
+- **외부 반영:** f2d7e31과 같은 트리를 이력 없는 첫 커밋 d6996dc(작성자·커밋한 사람 noreply, 제목 "KOREAN SOOL TALKER 첫 공개")로 만들어 공개 저장소 `main`에 push했다. 이 폴더의 `main` 브랜치는 바꾸지 않았고(`git commit-tree`), 원격 `public`을 더했다. 근거: 사용자 답 "Pages 켜고 push"
+- **외부 반영:** 보관 저장소 `main`(b46cd7c..f2d7e31)을 push했다. 근거: 사용자 답 "보관에도 push"
+- **확인(공개):** Actions 실행 46109582358(check·deploy)이 성공했다. 공개 저장소 커밋의 작성자·커밋한 사람 이메일은 noreply뿐이다. 빌트인 브라우저로 `https://juhyuncha.github.io/korean-sool-talker/`를 열어 1280px(카드 287장, 가로 넘침 없음)과 375px 모바일 폭(유형 필터 접힘, 상세 모달 `#sp-0245`, 가로 넘침 없음)을 확인했고 콘솔 오류는 없었다. 실제 휴대폰으로는 보지 않았다. plan 7a·7b를 완료로 적었다. 이 줄들과 그 앞의 외부 반영 줄은 아직 커밋하지 않았고, 공개 저장소에는 7d 뒤에 올라간다
+- **커밋·외부 반영:** 위 외부 반영·확인 줄과 plan 7a·7b 완료 갱신을 커밋해 보관 저장소에 push했다. 공개 저장소에는 7d 뒤에 올라간다. 근거: 사용자 답 "커밋·보관 push"
