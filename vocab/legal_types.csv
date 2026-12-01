@@ -1,8 +1,8 @@
 code,label,label_en,label_ja,order
 주정,주정,Ethyl alcohol,酒精,1
-탁주,탁주,Takju,濁酒,2
-약주,약주,Yakju,薬酒,3
-청주,청주,Cheongju,清酒,4
+탁주,탁주,Takju,タクチュ（濁酒）,2
+약주,약주,Yakju,ヤクチュ（薬酒）,3
+청주,청주,Cheongju,チョンジュ（清酒）,4
 맥주,맥주,Beer,ビール,5
 과실주,과실주,Fruit wine,果実酒,6
 소주,소주,Soju,焼酎,7

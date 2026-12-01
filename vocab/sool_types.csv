@@ -1,8 +1,8 @@
 code,label,label_en,label_ja,order,legal_types
 craft_beer,수제맥주,Craft beer,クラフトビール,1,맥주
-takju,탁주,Takju (makgeolli),タクジュ(マッコリ),2,탁주
-yakju,약주,Yakju,ヤクチュ(薬酒),3,약주
-cheongju,청주,Cheongju,チョンジュ(清酒),4,청주
+takju,탁주,Takju (makgeolli),タクチュ（マッコリ）,2,탁주
+yakju,약주,Yakju,ヤクチュ（薬酒）,3,약주
+cheongju,청주,Cheongju,チョンジュ（清酒）,4,청주
 soju,소주,Distilled soju,蒸留式焼酎,5,소주
 other_spirits,일반증류주,Other distilled spirits,一般蒸留酒,6,일반증류주
 fruit_wine,과실주,Fruit wine,果実酒,7,과실주

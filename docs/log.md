@@ -191,3 +191,15 @@
 - **반영:** `.github/workflows/pages.yml`의 배포를 upload(configure-pages·upload-pages-artifact)와 deploy(deploy-pages) 두 job으로 나눴다. 커밋하고 push했다. 근거: 사용자 답 "수정하고 push"
 - **확인(배포):** 64e8797의 Actions 실행 46671056756이 check·upload·deploy 모두 성공했다. 공개 사이트 `?lang=ja`에서 일본어 문구, 카드 287장, 전환 링크 현재 표시(日本語), `i18n.json` 로드를 빌트인 브라우저로 확인했다. 검토 전 번역 초안이 공개된 상태다.
 - **커밋:** 위 배포 확인 줄과 plan 10단계 상태 갱신을 커밋했다. push는 다음 변경과 함께 한다. 근거: 사용자 답 "지금 커밋해."
+
+## 2026-12-02
+- **검토(번역 초안):** `site/i18n.json` en·ja와 vocab 4개 파일의 `label_en`·`label_ja`를 한국어 원문과 대조했다. 근거 자료: 농식품부 영문 보도자료(2026-08-12)는 찾아가는 양조장을 "Visiting Traditional Alcoholic Beverage Producers programme"으로, 아시아경제 영문·Korea Times는 "Visiting Breweries"로 쓴다. 화면에는 짧은 "Visiting Brewery"를 둔다. 한국농수산식품유통공사는 농식품부·언론이 "Korea Agro-Fisheries & Food Trade Corporation"(aT)으로, aT 오사카 지사(PR TIMES)가 「韓国農水産食品流通公社」로 쓴다. 일본 JINRO 보도자료가 「蒸留式焼酎」를 쓴다. 일본어 「訪ねていく醸造所」의 기존 용례는 찾지 못했다. 일본에서 「清酒」는 사케, 「薬酒」는 약용주로 읽힌다
+- **결정(질문 창 답 그대로):**
+  - 영어 문구: "operator→we,기타 탭→Events,이름 통일·작은 다듬기,Fair→Expo" → `src.verify`·`src.policy`의 the operator를 we/us로, `tab.events`·`target.event` Events, `group.event_kinds`·`f.event_kind` Event type, `src.gov.pre` "Visiting Brewery program: …", `f.legal_type` Liquor Tax Act category, `f.category_note` Why this type, NAVER Map, Naver Smart Store, 박람회 Expo
+  - 일본어 문구: "문장부호 전각 통일,閉業→営業終了,運営者 문구 다듬기,酒場→バー 등" → 쌍점 `：`, vocab 괄호 `（）`, `src.gov.pre`에 「」와 `、`, `card.closed`·`status.closed` 営業終了, 当サイト運営者, 第三者が撮影した写真, 주점 バー, `f.legal_type` 酒税法上の区分
+  - 탁주 일본어: "タクチュ（マッコリ） (추천)"(발음 [탁쭈], ヤクチュ와 같은 규칙)
+  - 법정 주종 일본어: "카타카나+한자 (추천)" → タクチュ（濁酒）·ヤクチュ（薬酒）·チョンジュ（清酒）
+  - 그대로 둔 것: 영어 주종 이름(Takju (makgeolli)·Yakju·Cheongju·Distilled soju·Mass-market beer & soju), 일본어 蒸留式焼酎·大手ビール・焼酎, 「訪ねていく醸造所」, 기관·포털 이름, 시도 표기. 한국어판의 '기타' 탭 이름은 바꾸지 않았다
+- **반영(커밋 전):** `site/i18n.json`, `vocab/space_kinds.csv`·`sool_types.csv`·`event_kinds.csv`·`legal_types.csv`, `site/data.json`(build.py). `style.css`는 고치지 않았다
+- **확인:** 검사 오류 0건(경고 1건, 유형 확인 대기 223곳), 생성 287곳, 테스트 47개 통과. 빌트인 브라우저 로컬 미리보기에서 세 언어 × 320·1280px 가로 넘침 0, 칩·태그·머리글 넘침 0(320px에서 가장 넓은 칩: 영어 230px, 일본어 186px), 콘솔 오류 없음. 일본어 출처 줄이 「公共データポータル」과 기관 이름이 붙어 보여 `、`를 더했다. 영어·일본어 원어민 검토는 아직 없다
+- **커밋·외부 반영:** 위 번역 검토 반영을 커밋하고 공개 저장소 `main`에 push한다(d46287d와 함께). push하면 Actions가 공개 사이트에 바로 배포한다. 근거: 사용자 요청 "번역 수정 커밋과 푸시해줘."
