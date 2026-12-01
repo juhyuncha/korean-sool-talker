@@ -189,3 +189,5 @@
 - **외부 반영:** 공개 저장소 `main`에 2745ef6을 push했다(cd4d692..2745ef6). Actions 실행 46670141234. 검토 전 번역 초안이 함께 공개된다. 근거: 사용자 답 "지금 push"
 - **확인(배포 실패):** 실행 46670141234의 check는 성공했지만 deploy가 실패했다. 같은 job에서 `upload-pages-artifact`는 업로드를 마쳤는데(Artifact ID 15500466587) 0.4초 뒤 `deploy-pages`가 아티팩트를 0개로 찾았다. 실패한 job 재실행은 아티팩트가 2개로 보여 실패했고, 수동 실행 46670485485·46670684859도 같은 이유(0개)로 실패했다. githubstatus.com은 모두 정상이었다. 공개 사이트는 이전 배포(f2b561a 화면)를 그대로 보인다
 - **반영:** `.github/workflows/pages.yml`의 배포를 upload(configure-pages·upload-pages-artifact)와 deploy(deploy-pages) 두 job으로 나눴다. 커밋하고 push했다. 근거: 사용자 답 "수정하고 push"
+- **확인(배포):** 64e8797의 Actions 실행 46671056756이 check·upload·deploy 모두 성공했다. 공개 사이트 `?lang=ja`에서 일본어 문구, 카드 287장, 전환 링크 현재 표시(日本語), `i18n.json` 로드를 빌트인 브라우저로 확인했다. 검토 전 번역 초안이 공개된 상태다.
+- **커밋:** 위 배포 확인 줄과 plan 10단계 상태 갱신을 커밋했다. push는 다음 변경과 함께 한다. 근거: 사용자 답 "지금 커밋해."
