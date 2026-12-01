@@ -101,7 +101,8 @@ month(YYYY-MM), space_id, sool_id, event_id(셋 중 하나 이상), comment, blo
 ### `data/events.csv` (1차 범위 밖)
 id, name, kind, start_date, end_date, space_id 또는 venue, sido, sool_types, url, source.
 
-### 어휘 (`vocab/*.csv`: code, label, order, sool_types만 legal_types)
+### 어휘 (`vocab/*.csv`: code, label, label_en, label_ja, order, sool_types만 legal_types)
+`label`은 한국어, `label_en`·`label_ja`는 영어·일본어판 화면 이름이다. 셋 다 비면 안 된다(검사 오류).
 - 공간 유형: 양조장 `brewery` · 주점 `bar` · 바틀샵 `bottleshop` · 기타 `other`
 - 술 유형: 수제맥주 `craft_beer` · 탁주 `takju` · 약주 `yakju` · 청주 `cheongju` · 소주 `soju` · 일반증류주 `other_spirits` · 과실주 `fruit_wine` · 위스키 `whisky` · 브랜디 `brandy` · 리큐르 `liqueur` · 기타 주류 `other_liquor` · 기타발효음료 `other_fermented` · 일반맥주소주 `mass`
 - 기타 유형: 박람회 `fair` · 축제 `festival` · 행사 `event`
@@ -130,7 +131,7 @@ id, name, kind, start_date, end_date, space_id 또는 venue, sido, sool_types, u
 4. 다음 편집 전에 시트를 반영 결과로 다시 올린다
 
 ### 생성 (`scripts/build.py` → `site/data.json`)
-검사 오류가 0건일 때만 쓴다. 내용은 `vocab`(공간 유형·술 유형·기타 유형의 code·label, order 순), `spaces`·`sools`·`events`·`logs`(빈 칸은 빼고, 여러 값은 배열, 좌표·도수는 숫자)다. 합쳐서 지운 공간과 `source_ref`·`coord_source`는 뺀다. 공간에는 그곳에서 만든 술 ID(`sools`)를, 공간·술·행사에는 마지막 기록 월(`last_log`)을 붙인다. 생성 시각을 넣지 않아 같은 입력이면 같은 파일이 나오고, 테스트가 커밋한 파일이 최신인지 확인한다
+검사 오류가 0건일 때만 쓴다. 내용은 `vocab`(공간 유형·술 유형·기타 유형·법정 주종의 code·label·label_en·label_ja, order 순), `spaces`·`sools`·`events`·`logs`(빈 칸은 빼고, 여러 값은 배열, 좌표·도수는 숫자)다. 합쳐서 지운 공간과 `source_ref`·`coord_source`는 뺀다. 공간에는 그곳에서 만든 술 ID(`sools`)를, 공간·술·행사에는 마지막 기록 월(`last_log`)을 붙인다. 생성 시각을 넣지 않아 같은 입력이면 같은 파일이 나오고, 테스트가 커밋한 파일이 최신인지 확인한다
 
 ### 검사 (`scripts/validate.py`, 오류 0건이어야 생성)
 - 오류: 필수 칸, ID 형식·중복, 날짜·월 형식, abv 0~100, 좌표 한국 범위, 시도 17개, 어휘 코드, `legal_type` 허용 목록, 모든 참조 ID 존재, 술의 `maker_space_id`가 유형에 `brewery`가 있는 공간인지, 공간 kinds·sool_types 1개 이상, 기록은 대상 하나 이상, 기록 월이 미래가 아님

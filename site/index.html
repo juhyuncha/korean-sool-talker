@@ -5,45 +5,69 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KOREAN SOOL TALKER</title>
 <meta name="description" content="한국에서 만드는 술과 그 술을 만들고 파는 공간을 모아 보는 곳">
+<link rel="alternate" hreflang="ko" href="https://juhyuncha.github.io/korean-sool-talker/?lang=ko">
+<link rel="alternate" hreflang="en" href="https://juhyuncha.github.io/korean-sool-talker/?lang=en">
+<link rel="alternate" hreflang="ja" href="https://juhyuncha.github.io/korean-sool-talker/?lang=ja">
+<link rel="alternate" hreflang="x-default" href="https://juhyuncha.github.io/korean-sool-talker/">
+<script>
+// 언어는 주소의 ?lang=, 지난번 선택(localStorage), 브라우저 언어 순으로 정한다.
+// 문구를 바꾸기 전에 한국어가 비치지 않게, 한국어가 아니면 사전을 적용할 때까지 화면을 숨긴다(app.js가 푼다).
+(function () {
+  var LANGS = ["ko", "en", "ja"], lang = null;
+  try { lang = new URLSearchParams(location.search).get("lang"); } catch (e) {}
+  if (LANGS.indexOf(lang) < 0) { try { lang = localStorage.getItem("lang"); } catch (e) { lang = null; } }
+  if (LANGS.indexOf(lang) < 0) {
+    var nav = String((navigator.languages && navigator.languages[0]) || navigator.language || "ko").toLowerCase();
+    lang = nav.indexOf("ko") === 0 ? "ko" : nav.indexOf("ja") === 0 ? "ja" : "en";
+  }
+  document.documentElement.lang = lang;
+  if (lang !== "ko") document.documentElement.classList.add("i18n-pending");
+})();
+</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="./">
-      <span class="seal" aria-hidden="true">술</span>
+      <span class="seal" aria-hidden="true" lang="ko">술</span>
       <span class="brand-text">
         <span class="brand-name">KOREAN SOOL TALKER</span>
-        <span class="brand-sub">한국에서 만드는 술의 모든 것</span>
+        <span class="brand-sub" data-i18n="brand.sub">한국에서 만드는 술의 모든 것</span>
       </span>
     </a>
+    <nav class="lang-switch" aria-label="언어" data-i18n-aria-label="lang.nav">
+      <a href="?lang=ko" hreflang="ko" lang="ko" data-lang="ko">한국어</a>
+      <a href="?lang=en" hreflang="en" lang="en" data-lang="en">English</a>
+      <a href="?lang=ja" hreflang="ja" lang="ja" data-lang="ja">日本語</a>
+    </nav>
   </div>
 </header>
 
 <main class="wrap">
-  <nav class="tabs" role="tablist" aria-label="보기">
-    <button role="tab" data-tab="all" aria-selected="true">전체</button>
-    <button role="tab" data-tab="spaces" aria-selected="false">공간</button>
-    <button role="tab" data-tab="sools" aria-selected="false">술</button>
-    <button role="tab" data-tab="events" aria-selected="false">기타</button>
+  <nav class="tabs" role="tablist" aria-label="보기" data-i18n-aria-label="tabs.label">
+    <button role="tab" data-tab="all" aria-selected="true" data-i18n="tab.all">전체</button>
+    <button role="tab" data-tab="spaces" aria-selected="false" data-i18n="tab.spaces">공간</button>
+    <button role="tab" data-tab="sools" aria-selected="false" data-i18n="tab.sools">술</button>
+    <button role="tab" data-tab="events" aria-selected="false" data-i18n="tab.events">기타</button>
   </nav>
 
   <div class="toolbar">
     <label class="search">
-      <span class="sr-only">검색</span>
-      <input id="q" type="search" placeholder="공간, 술, 스타일로 검색" autocomplete="off">
+      <span class="sr-only" data-i18n="search.label">검색</span>
+      <input id="q" type="search" placeholder="공간, 술, 스타일로 검색" data-i18n-placeholder="search.placeholder" autocomplete="off">
     </label>
     <label class="sort">
-      <span class="sr-only">정렬</span>
+      <span class="sr-only" data-i18n="sort.label">정렬</span>
       <select id="sort">
-        <option value="recent">최신순</option>
-        <option value="name">이름순</option>
+        <option value="recent" data-i18n="sort.recent">최신순</option>
+        <option value="name" data-i18n="sort.name">이름순</option>
       </select>
     </label>
   </div>
 
   <details id="filters" class="filters-box" open>
-    <summary>유형으로 거르기</summary>
+    <summary data-i18n="filters.summary">유형으로 거르기</summary>
     <div id="filter-groups" class="filters"></div>
   </details>
 
@@ -54,24 +78,25 @@
 
 <footer class="site-footer">
   <div class="wrap">
-    <h2>데이터 출처와 라이선스</h2>
+    <h2 data-i18n="footer.title">데이터 출처와 라이선스</h2>
     <ul class="sources">
-      <li>수제맥주 공간: <a href="https://github.com/resten1497/awesome-beer" rel="noopener">awesome-beer</a>(Beer-ware License)에서 들여와 이곳에서 고쳐 관리합니다. 고지문은 아래와 같습니다.
-        <pre class="notice">"THE BEER-WARE LICENSE" (Revision 42):
+      <li><span data-i18n="src.beer.pre">수제맥주 공간: </span><a href="https://github.com/resten1497/awesome-beer" rel="noopener">awesome-beer</a><span data-i18n="src.beer.post">(Beer-ware License)에서 들여와 이곳에서 고쳐 관리합니다. 고지문은 아래와 같습니다.</span>
+        <pre class="notice" lang="en">"THE BEER-WARE LICENSE" (Revision 42):
 &lt;saup1965@gmail.com&gt; wrote this file. As long as you retain this notice you
 can do whatever you want with this stuff. If we meet some day, and you think
 this stuff is worth it, you can buy me a beer in return freerhein.</pre>
       </li>
-      <li>찾아가는 양조장: 공공데이터포털 <a href="https://www.data.go.kr/data/15048756/fileData.do" rel="noopener">한국농수산식품유통공사_찾아가는양조장정보</a>(기준일 2026-07-31, 이용허락범위 제한 없음)</li>
-      <li>영업 여부와 주소는 바뀔 수 있습니다. 카드의 '확인' 날짜는 운영자가 마지막으로 확인한 달이고, 확인 전인 곳은 날짜가 없습니다.</li>
-      <li>평점, 남이 찍은 사진, 업장 소개문은 싣지 않습니다. 설명은 운영자가 직접 쓴 것이고, 홈페이지·인스타그램은 링크로만 둡니다.</li>
+      <li><span data-i18n="src.gov.pre">찾아가는 양조장: 공공데이터포털 </span><a href="https://www.data.go.kr/data/15048756/fileData.do" rel="noopener" data-i18n="src.gov.link">한국농수산식품유통공사_찾아가는양조장정보</a><span data-i18n="src.gov.post">(기준일 2026-07-31, 이용허락범위 제한 없음)</span></li>
+      <li data-i18n="src.verify">영업 여부와 주소는 바뀔 수 있습니다. 카드의 '확인' 날짜는 운영자가 마지막으로 확인한 달이고, 확인 전인 곳은 날짜가 없습니다.</li>
+      <li data-i18n="src.policy">평점, 남이 찍은 사진, 업장 소개문은 싣지 않습니다. 설명은 운영자가 직접 쓴 것이고, 홈페이지·인스타그램은 링크로만 둡니다.</li>
+      <li class="only-foreign" data-i18n="src.lang">영어·일본어판에서 주소는 지도에서 찾을 수 있게 한국어로 둡니다. 영문 이름은 업장이 쓰는 이름을 확인한 곳만 보입니다.</li>
     </ul>
   </div>
 </footer>
 
 <dialog id="detail" class="detail" aria-labelledby="detail-title">
   <div class="detail-body">
-    <button class="close" type="button" aria-label="닫기">×</button>
+    <button class="close" type="button" aria-label="닫기" data-i18n-aria-label="detail.close">×</button>
     <div id="detail-content"></div>
   </div>
 </dialog>

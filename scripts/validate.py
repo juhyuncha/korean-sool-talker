@@ -53,6 +53,8 @@ SCHEMA = {
 }
 
 VOCAB_FILES = ["space_kinds", "sool_types", "event_kinds", "legal_types"]
+# 화면 이름 열. 한국어(label)와 영어·일본어판 이름. 하나라도 비면 오류다(번역 누락이 배포되지 않게)
+LABEL_COLS = ["label", "label_en", "label_ja"]
 
 ID_PATTERN = {
     "spaces": re.compile(r"^sp-\d{4}$"),
@@ -168,7 +170,7 @@ def load_vocab(root, report):
     vocab = {}
     for key in VOCAB_FILES:
         path = root / "vocab" / f"{key}.csv"
-        cols = ["code", "label", "order"] + (["legal_types"] if key == "sool_types" else [])
+        cols = ["code"] + LABEL_COLS + ["order"] + (["legal_types"] if key == "sool_types" else [])
         header, rows = read_csv(path, report, cols)
         codes = {}
         where_file = f"vocab/{key}.csv"
@@ -178,6 +180,9 @@ def load_vocab(root, report):
             if code == "" or row.get("label", "") == "":
                 report.error(where, "필수", "code·label이 비어 있음")
                 continue
+            missing = [c for c in LABEL_COLS[1:] if row.get(c, "").strip() == ""]
+            if missing:
+                report.error(where, "번역", f"'{code}'의 {'·'.join(missing)}이 비어 있음")
             if code in codes:
                 report.error(where, "ID 중복", f"코드 '{code}'가 겹침")
             if not re.fullmatch(r"\d+", row.get("order", "")):

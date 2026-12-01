@@ -1,5 +1,5 @@
-code,label,order
-brewery,양조장,1
-bar,주점,2
-bottleshop,바틀샵,3
-other,기타,4
+code,label,label_en,label_ja,order
+brewery,양조장,Brewery,醸造所,1
+bar,주점,Bar,酒場,2
+bottleshop,바틀샵,Bottle shop,ボトルショップ,3
+other,기타,Other,その他,4

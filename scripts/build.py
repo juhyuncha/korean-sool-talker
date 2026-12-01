@@ -7,7 +7,8 @@ site/data.json이 최신인지 테스트로 확인할 수 있다. 오늘 날짜�
 
 빼는 것: 합쳐서 지운 공간(merged_into), 들여오기 추적용 칸(source_ref,
 coord_source), 빈 칸. signature(대표 술)·smartstore는 기획 슬라이드 6장에 따라
-spaces.csv에 생길 칸이라 미리 받는다(없으면 빠진다).
+spaces.csv에 생길 칸이라 미리 받는다(없으면 빠진다). name_en(업장이 쓰는 영문
+이름)도 영어·일본어판을 위해 미리 받는다.
 
 사용법: python scripts/build.py [--root 경로] [--out 파일] [--today YYYY-MM-DD]
 표준 라이브러리만 쓴다.
@@ -24,7 +25,7 @@ import validate  # noqa: E402
 
 ROOT = validate.ROOT
 
-SPACE_FIELDS = ["id", "name", "kinds", "sool_types", "sido", "address", "lat", "lng",
+SPACE_FIELDS = ["id", "name", "name_en", "kinds", "sool_types", "sido", "address", "lat", "lng",
                 "desc", "signature", "homepage", "instagram", "smartstore", "naver_url",
                 "kakao_url",
                 "visit_walkin", "visit_reservation", "designated_until", "status",
@@ -46,7 +47,8 @@ def read_rows(root, table):
 def read_vocab(root, key):
     _, rows = validate.read_csv(root / "vocab" / f"{key}.csv", validate.Report())
     items = sorted((r for _, r in rows), key=lambda r: int(r["order"]))
-    return [{"code": r["code"], "label": r["label"]} for r in items]
+    return [{"code": r["code"], "label": r["label"], "label_en": r["label_en"],
+             "label_ja": r["label_ja"]} for r in items]
 
 
 def pick(row, fields):
@@ -93,7 +95,7 @@ def build(root):
 
     return {
         "vocab": {key: read_vocab(root, key)
-                  for key in ("space_kinds", "sool_types", "event_kinds")},
+                  for key in ("space_kinds", "sool_types", "event_kinds", "legal_types")},
         "spaces": spaces,
         "sools": sools,
         "events": events,

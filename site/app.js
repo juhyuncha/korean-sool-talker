@@ -1,6 +1,7 @@
 // KOREAN SOOL TALKER 화면. data.json(scripts/build.py가 만든다) 하나를 받아 브라우저에서 거른다.
 // 외부 라이브러리를 쓰지 않는다. 데이터 값은 모두 textContent로 넣는다.
 // 화면 구성은 기획 슬라이드 "술토커 홈페이지 기획"(2026-11-25 갱신본)을 따른다.
+// 화면 문구는 site/i18n.json(ko·en·ja), 유형 이름은 data.json의 vocab(label·label_en·label_ja)에서 온다.
 "use strict";
 
 // 탭별 체크박스 묶음. target(대상)은 vocab이 아니라 화면에서 정한다
@@ -10,7 +11,6 @@ const TABS = {
   sools: { types: ["sool"], groups: ["sool_types"] },
   events: { types: ["event"], groups: ["event_kinds"] },
 };
-const GROUP_TITLE = { target: "대상", space_kinds: "공간 유형", sool_types: "술 유형", event_kinds: "기타 유형" };
 // 묶음이 걸리는 대상. 걸리지 않는 대상(예: 술에 공간 유형)은 그 묶음으로 거르지 않는다
 const GROUP_APPLIES = {
   target: ["space", "sool", "event"],
@@ -18,15 +18,22 @@ const GROUP_APPLIES = {
   sool_types: ["space", "sool", "event"],
   event_kinds: ["event"],
 };
-const TARGET_VOCAB = [
-  { code: "space", label: "공간" },
-  { code: "sool", label: "술" },
-  { code: "event", label: "기타" },
-];
+const TARGET_CODES = ["space", "sool", "event"];
+const LANGS = ["ko", "en", "ja"];
+const LOCALE = { ko: "ko-KR", en: "en-US", ja: "ja-JP" };
 const STALE_MONTHS = 12;
 
 const state = { tab: "all", q: "", sort: "recent", checked: {} };
 let DB = null;
+let DICT = null;
+let LANG = LANGS.includes(document.documentElement.lang) ? document.documentElement.lang : "ko";
+
+// 사전에서 문구를 찾는다. 빠진 번역은 한국어로 대신한다. {n} 같은 자리표시자를 채운다
+function t(key, vars) {
+  const s = (DICT && ((DICT[LANG] && DICT[LANG][key]) || (DICT.ko && DICT.ko[key]))) || key;
+  return s.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? String(vars[k]) : m));
+}
+const num = (n) => n.toLocaleString(LOCALE[LANG]);
 
 const $ = (s) => document.querySelector(s);
 
@@ -64,7 +71,24 @@ function bareName(name) {
 }
 
 function label(group, code) {
-  return (DB.labels[group] && DB.labels[group][code]) || code;
+  if (group === "target") return t("target." + code);
+  const l = DB.labels[group] && DB.labels[group][code];
+  return (l && (l[LANG] || l.ko)) || code;
+}
+
+// 영어·일본어판은 업장이 쓰는 영문 이름(name_en)이 있으면 그것을 크게, 한국어 이름을 작게 보인다
+function displayName(it) {
+  return LANG !== "ko" && it.data.name_en ? it.data.name_en : it.name;
+}
+// 한국어 이름을 그대로 보일 때는 lang="ko"를 붙여 한국어 글꼴로 그린다
+function nameLang(it) {
+  return LANG !== "ko" && !it.data.name_en ? "ko" : null;
+}
+function subName(it) {
+  return LANG !== "ko" && it.data.name_en ? it.name : null;
+}
+function sidoText(sido) {
+  return sido ? t("sido." + sido) : sido;
 }
 
 function isStale(dateStr) {
@@ -76,10 +100,11 @@ function isStale(dateStr) {
 
 // ---- 데이터 준비 ----
 function prepare(raw) {
-  const vocab = Object.assign({ target: TARGET_VOCAB }, raw.vocab);
+  // 대상(공간·술·기타)은 vocab이 아니라 화면 사전에서 이름을 가져온다(label() 참고)
+  const vocab = Object.assign({ target: TARGET_CODES.map((code) => ({ code })) }, raw.vocab);
   const labels = {};
-  for (const [g, list] of Object.entries(vocab)) {
-    labels[g] = Object.fromEntries(list.map((v) => [v.code, v.label]));
+  for (const [g, list] of Object.entries(raw.vocab)) {
+    labels[g] = Object.fromEntries(list.map((v) => [v.code, { ko: v.label, en: v.label_en, ja: v.label_ja }]));
   }
   const db = { raw, labels, vocab, items: [], byId: {} };
   DB = db;
@@ -96,23 +121,35 @@ function prepare(raw) {
       codes: { target: ["event"], event_kinds: [e.kind], sool_types: e.sool_types || [] } });
   }
   for (const it of db.items) db.byId[it.id] = it;
-  for (const it of db.items) { it.hay = norm(haystack(it)); it.sortName = bareName(it.name); }
+  for (const it of db.items) it.hay = norm(haystack(it));
   db.logsFor = (id) => raw.logs.filter((l) => l.space_id === id || l.sool_id === id || l.event_id === id);
   return db;
+}
+
+// 검색은 언어와 상관없이 세 언어 이름을 모두 찾는다(영어판에서 '탁주'를 쳐도 나온다)
+function allLabels(group, codes) {
+  return [].concat(codes || []).map((c) => {
+    const l = DB.labels[group] && DB.labels[group][c];
+    return l ? [l.ko, l.en, l.ja] : [c];
+  });
+}
+function allSido(sido) {
+  if (!sido || !DICT) return [sido];
+  return LANGS.map((l) => (DICT[l] && DICT[l]["sido." + sido]) || sido);
 }
 
 function haystack(it) {
   const d = it.data;
   if (it.type === "space") {
-    return [d.name, (d.kinds || []).map((c) => label("space_kinds", c)),
-      (d.sool_types || []).map((c) => label("sool_types", c)), d.signature || [],
-      d.sido, d.address, d.desc].flat().join(" ");
+    return [d.name, d.name_en, allLabels("space_kinds", d.kinds), allLabels("sool_types", d.sool_types),
+      d.signature || [], allSido(d.sido), d.address, d.desc].flat(Infinity).join(" ");
   }
   if (it.type === "sool") {
-    return [d.name, d.brand, d.style, label("sool_types", d.category), d.legal_type].join(" ");
+    return [d.name, d.brand, d.style, allLabels("sool_types", d.category),
+      allLabels("legal_types", d.legal_type)].flat(Infinity).join(" ");
   }
-  return [d.name, label("event_kinds", d.kind), d.venue, d.sido,
-    (d.sool_types || []).map((c) => label("sool_types", c))].flat().join(" ");
+  return [d.name, allLabels("event_kinds", d.kind), d.venue, allSido(d.sido),
+    allLabels("sool_types", d.sool_types)].flat(Infinity).join(" ");
 }
 
 // 술을 찾으면 그 술을 만든 양조장이, 양조장을 찾으면 그 술이 함께 나온다
@@ -173,12 +210,12 @@ function renderFilters() {
         el("input", { type: "checkbox", checked: set.has(v.code),
           onchange: (e) => { if (e.target.checked) set.add(v.code); else set.delete(v.code); render(); } }),
         group === "sool_types" ? el("span", { class: "chip-motif motif motif-" + v.code, "aria-hidden": "true" }) : null,
-        el("span", { class: "chip-label", text: v.label }),
-        el("span", { class: "chip-count", text: n.toLocaleString("ko-KR") }));
+        el("span", { class: "chip-label", text: label(group, v.code) }),
+        el("span", { class: "chip-count", text: num(n) }));
     });
     box.append(el("fieldset", { class: "filter-group" },
-      el("legend", {}, GROUP_TITLE[group],
-        el("button", { type: "button", class: "toggle-all", text: allOn ? "모두 해제" : "모두 선택",
+      el("legend", {}, t("group." + group),
+        el("button", { type: "button", class: "toggle-all", text: allOn ? t("toggle.none") : t("toggle.all"),
           onclick: () => {
             if (allOn) set.clear(); else DB.vocab[group].forEach((v) => set.add(v.code));
             render();
@@ -227,30 +264,33 @@ function card(it) {
   let line = d.desc;
   if (it.type === "sool") {
     const maker = DB.byId[d.maker_space_id];
-    line = [maker ? maker.name : "", d.abv !== undefined ? d.abv + "%" : ""].filter(Boolean).join(", ");
+    line = [maker ? displayName(maker) : "", d.abv !== undefined ? d.abv + "%" : ""].filter(Boolean).join(", ");
   }
   if (it.type === "event") line = [d.start_date, d.end_date].filter(Boolean).join(" ~ ");
-  const region = it.type === "sool" ? (DB.byId[d.maker_space_id] || { data: {} }).data.sido : d.sido;
+  const region = sidoText(it.type === "sool" ? (DB.byId[d.maker_space_id] || { data: {} }).data.sido : d.sido);
+  const sub = subName(it);
   return el("button", { type: "button", class: "card" + (closed ? " is-closed" : ""),
     onclick: () => openDetail(it.id) },
     el("div", { class: "plate tone-" + tone },
       el("span", { class: "plate-kind", text: kindText(it) }),
       region ? el("span", { class: "plate-region", text: region }) : null,
       motifs(it.codes.sool_types || [], "plate-motif"),
-      closed ? el("span", { class: "plate-closed", text: it.type === "sool" ? "단종" : "영업 종료" }) : null),
+      closed ? el("span", { class: "plate-closed", text: it.type === "sool" ? t("card.discontinued") : t("card.closed") }) : null),
     el("div", { class: "card-body" },
-      el("h3", { class: "card-name", text: it.name }),
+      el("h3", { class: "card-name", lang: nameLang(it), text: displayName(it) }),
+      sub ? el("p", { class: "card-subname", lang: "ko", text: sub }) : null,
       tags.length ? el("p", { class: "tags" }, tags.map((t) => el("span", { class: "tag", text: "#" + t }))) : null,
       line ? el("p", { class: "card-line", text: line }) : null,
       it.type === "space" && d.last_verified
         ? el("p", { class: "card-verified" + (isStale(d.last_verified) ? " is-stale" : "") },
-          "확인 " + d.last_verified.slice(0, 7), isStale(d.last_verified) ? " (12개월 넘음)" : "")
+          t("card.verified", { m: d.last_verified.slice(0, 7) }), isStale(d.last_verified) ? t("card.stale") : "")
         : null));
 }
 
 function sortItems(list) {
   if (state.sort === "name") {
-    return list.sort((a, b) => a.sortName.localeCompare(b.sortName, "ko"));
+    const key = (it) => bareName(displayName(it));
+    return list.sort((a, b) => key(a).localeCompare(key(b), LOCALE[LANG]));
   }
   return list.sort((a, b) => {
     const la = a.data.last_log || "", lb = b.data.last_log || "";
@@ -271,7 +311,7 @@ function render() {
   if (base.length === 0) {
     grid.replaceChildren();
     $("#summary").textContent = "";
-    empty.textContent = "준비 중";
+    empty.textContent = t("empty.soon");
     empty.hidden = false;
     return;
   }
@@ -282,11 +322,11 @@ function render() {
   const counts = { space: 0, sool: 0, event: 0 };
   list.forEach((it) => counts[it.type]++);
   const parts = [];
-  if (TABS[tab].types.includes("space")) parts.push(`공간 ${counts.space.toLocaleString("ko-KR")}곳`);
-  if (TABS[tab].types.includes("sool") && DB.raw.sools.length) parts.push(`술 ${counts.sool}개`);
-  if (TABS[tab].types.includes("event") && DB.raw.events.length) parts.push(`행사 ${counts.event}개`);
+  if (TABS[tab].types.includes("space")) parts.push(t("summary.spaces", { n: num(counts.space) }));
+  if (TABS[tab].types.includes("sool") && DB.raw.sools.length) parts.push(t("summary.sools", { n: num(counts.sool) }));
+  if (TABS[tab].types.includes("event") && DB.raw.events.length) parts.push(t("summary.events", { n: num(counts.event) }));
   $("#summary").textContent = parts.join(", ");
-  empty.textContent = "조건에 맞는 곳이 없습니다. 검색어를 줄이거나 체크를 더 켜 보세요.";
+  empty.textContent = t("empty.none");
   empty.hidden = list.length > 0;
 }
 
@@ -302,36 +342,37 @@ function extLink(text, url) {
 }
 
 function statusText(d) {
-  if (d.status === "closed") return el("span", { class: "status is-closed", text: "영업 종료" });
-  if (d.status === "open") return "영업 중";
-  return "확인 전";
+  if (d.status === "closed") return el("span", { class: "status is-closed", text: t("status.closed") });
+  if (d.status === "open") return t("status.open");
+  return t("status.unknown");
 }
 
 function spaceDetail(it) {
   const d = it.data;
   const google = "https://www.google.com/maps/search/?api=1&query=" +
     encodeURIComponent([bareName(d.name), d.address].filter(Boolean).join(" "));
-  const links = [extLink("홈페이지", d.homepage), extLink("인스타그램", d.instagram), extLink("스마트스토어", d.smartstore),
-    extLink("네이버지도", d.naver_url), extLink("구글지도", google)].filter(Boolean);
+  const links = [extLink(t("link.homepage"), d.homepage), extLink(t("link.instagram"), d.instagram),
+    extLink(t("link.smartstore"), d.smartstore), extLink(t("link.naver"), d.naver_url),
+    extLink(t("link.google"), google)].filter(Boolean);
   const visit = [];
-  if (d.visit_walkin === "Y") visit.push("상시 방문");
-  if (d.visit_reservation === "Y") visit.push("예약 방문");
+  if (d.visit_walkin === "Y") visit.push(t("visit.walkin"));
+  if (d.visit_reservation === "Y") visit.push(t("visit.reservation"));
   const sools = (d.sools || []).map((id) => DB.byId[id]).filter(Boolean);
   return [
     el("dl", { class: "facts" },
-      row("공간 유형", kindText(it)),
-      row("술 유형", (d.sool_types || []).map((c) => label("sool_types", c)).join(", ")),
-      row("대표 술", (d.signature || []).join(", ")),
-      row("지역", d.sido),
-      row("주소", d.address),
-      row("영업 여부", statusText(d))),
-    links.length ? el("nav", { class: "links", "aria-label": "바깥 링크" }, links) : null,
-    sools.length ? [el("h3", { text: "이곳에서 만든 술" }),
+      row(t("f.space_kinds"), kindText(it)),
+      row(t("f.sool_types"), (d.sool_types || []).map((c) => label("sool_types", c)).join(", ")),
+      row(t("f.signature"), (d.signature || []).join(", ")),
+      row(t("f.sido"), sidoText(d.sido)),
+      row(t("f.address"), d.address ? el("span", { lang: "ko", text: d.address }) : null),
+      row(t("f.status"), statusText(d))),
+    links.length ? el("nav", { class: "links", "aria-label": t("links.label") }, links) : null,
+    sools.length ? [el("h3", { text: t("detail.made_here") }),
       el("ul", { class: "plain-list" }, sools.map((s) =>
         el("li", {}, el("a", { href: "#" + s.id, text: s.name }), ", " + label("sool_types", s.data.category))))] : null,
     visit.length || d.designated_until ? el("dl", { class: "facts is-minor" },
-      row("방문", visit.join(", ")),
-      row("선정", d.designated_until ? `찾아가는 양조장, 유효기간 ${d.designated_until}년` : null)) : null,
+      row(t("f.visit"), visit.join(", ")),
+      row(t("f.designated"), d.designated_until ? t("designated", { y: d.designated_until }) : null)) : null,
   ];
 }
 
@@ -339,37 +380,37 @@ function soolDetail(it) {
   const d = it.data;
   const maker = DB.byId[d.maker_space_id];
   return [el("dl", { class: "facts" },
-    row("술 유형", label("sool_types", d.category)),
-    row("법정 주종", d.legal_type),
-    row("스타일", d.style),
-    row("도수", d.abv !== undefined ? d.abv + "%" : null),
-    row("브랜드", d.brand),
-    row("제조원", maker ? el("a", { href: "#" + maker.id, text: maker.name }) : d.maker_space_id),
-    row("상태", d.status === "discontinued" ? "단종" : d.status === "current" ? "판매 중" : "확인 전"),
-    row("유형 근거", d.category_note))];
+    row(t("f.sool_types"), label("sool_types", d.category)),
+    row(t("f.legal_type"), d.legal_type ? label("legal_types", d.legal_type) : null),
+    row(t("f.style"), d.style),
+    row(t("f.abv"), d.abv !== undefined ? d.abv + "%" : null),
+    row(t("f.brand"), d.brand),
+    row(t("f.maker"), maker ? el("a", { href: "#" + maker.id, text: displayName(maker) }) : d.maker_space_id),
+    row(t("f.sool_status"), t("sool." + (["current", "discontinued"].includes(d.status) ? d.status : "unknown"))),
+    row(t("f.category_note"), d.category_note))];
 }
 
 function eventDetail(it) {
   const d = it.data;
   const sp = DB.byId[d.space_id];
-  const link = extLink("행사 페이지", d.url);
+  const link = extLink(t("link.event"), d.url);
   return [el("dl", { class: "facts" },
-    row("기타 유형", kindText(it)),
-    row("기간", [d.start_date, d.end_date].filter(Boolean).join(" ~ ")),
-    row("장소", sp ? el("a", { href: "#" + sp.id, text: sp.name }) : d.venue),
-    row("지역", d.sido)), link ? el("nav", { class: "links" }, link) : null];
+    row(t("f.event_kind"), kindText(it)),
+    row(t("f.period"), [d.start_date, d.end_date].filter(Boolean).join(" ~ ")),
+    row(t("f.venue"), sp ? el("a", { href: "#" + sp.id, text: displayName(sp) }) : d.venue),
+    row(t("f.sido"), sidoText(d.sido))), link ? el("nav", { class: "links" }, link) : null];
 }
 
 function logsBlock(it) {
   const logs = DB.logsFor(it.id);
   if (!logs.length) return null;
-  return [el("h3", { text: "기록" }), el("ul", { class: "plain-list" }, logs.map((l) => {
+  return [el("h3", { text: t("detail.logs") }), el("ul", { class: "plain-list" }, logs.map((l) => {
     const other = l.space_id && l.space_id !== it.id ? DB.byId[l.space_id]
       : l.sool_id && l.sool_id !== it.id ? DB.byId[l.sool_id] : null;
     return el("li", {}, l.month,
-      other ? [", ", el("a", { href: "#" + other.id, text: other.name })] : null,
+      other ? [", ", el("a", { href: "#" + other.id, text: displayName(other) })] : null,
       l.comment ? ", " + l.comment : null,
-      extLink("후기", l.blog_url) ? [" ", extLink("후기", l.blog_url)] : null);
+      extLink(t("log.review"), l.blog_url) ? [" ", extLink(t("log.review"), l.blog_url)] : null);
   }))];
 }
 
@@ -378,7 +419,8 @@ function openDetail(id, fromHash) {
   if (!it) return;
   const body = it.type === "space" ? spaceDetail(it) : it.type === "sool" ? soolDetail(it) : eventDetail(it);
   $("#detail-content").replaceChildren(el("div", { class: isClosed(it) ? "is-closed" : "" },
-    el("h2", { id: "detail-title", text: it.name }),
+    el("h2", { id: "detail-title", lang: nameLang(it), text: displayName(it) }),
+    subName(it) ? el("p", { class: "detail-subname", lang: "ko", text: subName(it) }) : null,
     it.data.desc ? el("p", { class: "lead", text: it.data.desc }) : null,
     body, logsBlock(it)));
   const dlg = $("#detail");
@@ -395,6 +437,47 @@ function closeDetail() {
 function onHash() {
   const id = decodeURIComponent(location.hash.slice(1));
   if (id && DB.byId[id]) openDetail(id, true); else closeDetail();
+}
+
+// ---- 언어 ----
+// 정적 문구(data-i18n)를 바꾸고, 전환 링크에 지금 언어를 표시한다
+function applyStatic() {
+  document.documentElement.lang = LANG;
+  document.title = t("meta.title");
+  const desc = document.querySelector('meta[name="description"]');
+  if (desc) desc.setAttribute("content", t("meta.desc"));
+  for (const node of document.querySelectorAll("[data-i18n]")) node.textContent = t(node.dataset.i18n);
+  for (const node of document.querySelectorAll("[data-i18n-placeholder]")) node.placeholder = t(node.dataset.i18nPlaceholder);
+  for (const node of document.querySelectorAll("[data-i18n-aria-label]")) node.setAttribute("aria-label", t(node.dataset.i18nAriaLabel));
+  for (const a of document.querySelectorAll(".lang-switch a")) {
+    if (a.dataset.lang === LANG) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+  }
+  document.documentElement.classList.remove("i18n-pending");
+}
+
+function setLang(lang) {
+  if (!LANGS.includes(lang) || lang === LANG) return;
+  LANG = lang;
+  try { localStorage.setItem("lang", lang); } catch (e) { /* 저장 못 해도 이번 화면은 바꾼다 */ }
+  const url = new URL(location.href);
+  url.searchParams.set("lang", lang);
+  history.replaceState(history.state, "", url);
+  applyStatic();
+  if (DB) {
+    render();
+    const id = decodeURIComponent(location.hash.slice(1));
+    if ($("#detail").open && DB.byId[id]) openDetail(id, true);
+  }
+}
+
+function bindLang() {
+  for (const a of document.querySelectorAll(".lang-switch a")) {
+    a.addEventListener("click", (e) => { e.preventDefault(); setLang(a.dataset.lang); });
+  }
+  // 주소에 ?lang=을 적어 들어온 경우도 기억한다
+  if (new URLSearchParams(location.search).get("lang") === LANG) {
+    try { localStorage.setItem("lang", LANG); } catch (e) { /* 무시 */ }
+  }
 }
 
 // ---- 시작 ----
@@ -416,10 +499,16 @@ function bind() {
   window.addEventListener("popstate", onHash);
 }
 
-fetch("data.json")
-  .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+const getJson = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+
+// 사전을 못 받으면 HTML에 적힌 한국어 문구로 보인다
+bindLang();
+getJson("i18n.json")
+  .then((dict) => { DICT = dict; }, () => { LANG = "ko"; })
+  .then(() => { applyStatic(); return getJson("data.json"); })
   .then((raw) => { prepare(raw); bind(); render(); onHash(); })
   .catch(() => {
-    $("#empty").textContent = "데이터를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.";
+    document.documentElement.classList.remove("i18n-pending");
+    $("#empty").textContent = t("empty.error");
     $("#empty").hidden = false;
   });

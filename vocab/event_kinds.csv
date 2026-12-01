@@ -1,4 +1,4 @@
-code,label,order
-fair,박람회,1
-festival,축제,2
-event,행사,3
+code,label,label_en,label_ja,order
+fair,박람회,Fair,博覧会,1
+festival,축제,Festival,フェスティバル,2
+event,행사,Event,イベント,3

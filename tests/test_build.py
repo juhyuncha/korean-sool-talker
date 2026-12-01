@@ -43,6 +43,10 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(set(data), {"vocab", "spaces", "sools", "events", "logs"})
         self.assertEqual([v["code"] for v in data["vocab"]["space_kinds"]],
                          ["brewery", "bar", "bottleshop", "other"])
+        self.assertEqual(data["vocab"]["space_kinds"][0],
+                         {"code": "brewery", "label": "양조장", "label_en": "Brewery",
+                          "label_ja": "醸造所"})
+        self.assertIn("legal_types", data["vocab"])
         space = data["spaces"][0]
         self.assertEqual(space["kinds"], ["brewery", "bar"])
         self.assertEqual(space["lat"], 37.5)

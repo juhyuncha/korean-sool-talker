@@ -1,13 +1,13 @@
-code,label,order
-주정,주정,1
-탁주,탁주,2
-약주,약주,3
-청주,청주,4
-맥주,맥주,5
-과실주,과실주,6
-소주,소주,7
-위스키,위스키,8
-브랜디,브랜디,9
-일반증류주,일반증류주,10
-리큐르,리큐르,11
-기타 주류,기타 주류,12
+code,label,label_en,label_ja,order
+주정,주정,Ethyl alcohol,酒精,1
+탁주,탁주,Takju,濁酒,2
+약주,약주,Yakju,薬酒,3
+청주,청주,Cheongju,清酒,4
+맥주,맥주,Beer,ビール,5
+과실주,과실주,Fruit wine,果実酒,6
+소주,소주,Soju,焼酎,7
+위스키,위스키,Whisky,ウイスキー,8
+브랜디,브랜디,Brandy,ブランデー,9
+일반증류주,일반증류주,General distilled spirits,一般蒸留酒,10
+리큐르,리큐르,Liqueur,リキュール,11
+기타 주류,기타 주류,Other liquors,その他の酒類,12

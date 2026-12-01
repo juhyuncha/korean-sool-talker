@@ -162,6 +162,14 @@ class ValidateTest(unittest.TestCase):
             with self.subTest(col=col, val=val):
                 self.assert_error("어휘", d)
 
+    def test_vocab_translation_required(self):
+        # 영어·일본어판 이름이 빠지면 오류(배포가 멈춘다)
+        def blank_ja(tmp):
+            path = tmp / "vocab" / "space_kinds.csv"
+            text = path.read_text(encoding="utf-8").replace(",醸造所,", ",,")
+            path.write_bytes(text.encode("utf-8"))
+        self.assert_error("번역", good_data(), mutate=blank_ja)
+
     def test_legal_type_allowed(self):
         d = good_data()
         d["sools"][0]["legal_type"] = "약주"  # takju에는 탁주만 허용
